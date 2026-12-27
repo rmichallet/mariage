@@ -1,0 +1,8 @@
+node_modules/
+.next/
+out/
+.env*
+!.env.example
+invitation-links.txt
+*.tsbuildinfo
+npm-debug.log*

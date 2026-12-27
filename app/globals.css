@@ -1,0 +1,771 @@
+@import url("https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:wght@400;500;600;700&display=swap");
+
+:root {
+  --ink: #405438;
+  --muted: #777d6b;
+  --paper: #fff;
+  --card: #fff;
+  --line: #e7e4d7;
+  --olive: #617650;
+  --olive-dark: #4c633c;
+  --soft-green: #f2f4ed;
+  --gold: #c59d42;
+  --gold-dark: #a77a1d;
+  --coral: #e88962;
+  --error: #9c3d36;
+  --serif: "Cormorant Garamond", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --script: "Allura", "Segoe Script", cursive;
+  --sans: "Aptos", "Segoe UI", Arial, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgb(245 246 239 / 55%), transparent 48%),
+    var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+button, input, select { font: inherit; }
+button, a, input, select { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+
+body.invitation-envelope-active { overflow: hidden; }
+
+.wedding-envelope-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  overflow: auto;
+  place-items: safe center;
+  padding: 28px 18px;
+  background:
+    radial-gradient(ellipse at 50% 25%, rgb(255 255 255 / 90%), transparent 58%),
+    #f5f4ed;
+  opacity: 1;
+}
+.wedding-envelope-content {
+  width: min(100%, 520px);
+  text-align: center;
+}
+.wedding-envelope-content > .eyebrow { margin-bottom: 5px; }
+.wedding-envelope-content h1 {
+  margin: 0;
+  color: var(--olive-dark);
+  font-family: var(--script);
+  font-size: clamp(48px, 10vw, 70px);
+  font-weight: 400;
+  line-height: 1;
+}
+.envelope-date {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 19px;
+  letter-spacing: .04em;
+}
+.envelope-scene {
+  position: relative;
+  width: min(100%, 370px);
+  height: 236px;
+  margin: 30px auto 0;
+  perspective: 900px;
+}
+.envelope-back {
+  position: absolute;
+  inset: 35px 0 0;
+  z-index: 1;
+  border: 1px solid #e0d5bb;
+  border-radius: 5px;
+  background: #e8dfcd;
+  box-shadow: 0 15px 32px rgb(65 72 51 / 13%);
+}
+.envelope-letter {
+  position: absolute;
+  inset: 12px 8%;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #e8e4d7;
+  background: #fbf8ef;
+  color: var(--olive-dark);
+  transform: translateY(0);
+  transition: transform 1s cubic-bezier(.2, .75, .25, 1) .18s;
+}
+.envelope-letter-monogram {
+  font-family: var(--serif);
+  font-size: 35px;
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+.envelope-letter-monogram span, .envelope-seal span { color: var(--gold-dark); }
+.envelope-letter-rule { width: 52px; height: 1px; background: var(--gold); }
+.envelope-letter-script {
+  color: var(--muted);
+  font-family: var(--script);
+  font-size: 22px;
+}
+.envelope-flap {
+  position: absolute;
+  inset: 35px 0 auto;
+  z-index: 4;
+  height: 70%;
+  transform: rotateX(0);
+  transform-origin: top;
+  clip-path: polygon(0 0, 100% 0, 50% 57%);
+  background: linear-gradient(160deg, #f3ead9, #e5dac4);
+  backface-visibility: visible;
+  transition: transform .75s cubic-bezier(.2, .7, .2, 1);
+}
+.envelope-front {
+  position: absolute;
+  inset: 35px 0 0;
+  z-index: 3;
+  overflow: hidden;
+  border: 1px solid #e0d5bb;
+  border-radius: 5px;
+  background: #efe7d8;
+  clip-path: polygon(0 0, 50% 55%, 100% 0, 100% 100%, 0 100%);
+}
+.envelope-seal {
+  position: absolute;
+  top: 51%;
+  left: 50%;
+  display: grid;
+  width: 43px;
+  height: 43px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid #b8944d;
+  border-radius: 50%;
+  background: #fffaf0;
+  color: var(--olive-dark);
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: -.05em;
+}
+.envelope-instruction {
+  margin: 21px 0 14px;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 18px;
+  font-style: italic;
+}
+.envelope-open-button {
+  min-height: 48px;
+  padding: 11px 24px;
+  border: 1px solid var(--olive-dark);
+  border-radius: 2px;
+  background: var(--olive-dark);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .2s ease, transform .2s ease;
+}
+.envelope-open-button:hover { transform: translateY(-1px); background: #394534; }
+.envelope-open-button:focus-visible { outline: 3px solid rgb(197 157 66 / 65%); outline-offset: 3px; }
+.envelope-open-button:disabled { cursor: wait; }
+.is-opening .envelope-flap { transform: rotateX(180deg); }
+.is-opening .envelope-letter { transform: translateY(-42px); }
+.is-opening.wedding-envelope-screen { animation: envelope-screen-close .55s ease 1.12s forwards; }
+@keyframes envelope-screen-close {
+  to { opacity: 0; visibility: hidden; }
+}
+
+.page-shell {
+  width: min(100% - 32px, 820px);
+  margin: 0 auto;
+  padding: 38px 0 30px;
+}
+
+.hero {
+  min-height: 0;
+  padding: 24px 20px 30px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.wedding-logo {
+  display: block;
+  width: min(230px, 52vw);
+  height: auto;
+  margin: 0 0 13px;
+  object-fit: contain;
+}
+
+.eyebrow {
+  margin: 0 0 10px;
+  color: var(--gold-dark);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .19em;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  max-width: 700px;
+  margin: 0;
+  color: var(--olive-dark);
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(38px, 7vw, 58px);
+  letter-spacing: -.025em;
+  line-height: 1.02;
+}
+
+.hero-subtitle {
+  margin: 11px 0 0;
+  color: var(--olive);
+  font-family: var(--script);
+  font-size: clamp(26px, 4vw, 35px);
+  line-height: 1.1;
+}
+
+.hero-rule { width: 62px; height: 2px; background: var(--gold); margin: 17px 0 9px; }
+.hero-note { margin: 0; color: var(--muted); font-family: var(--serif); font-size: 17px; font-style: italic; }
+
+.program-card {
+  margin: 8px 0 24px;
+  padding: 27px clamp(20px, 6vw, 50px) 25px;
+  border-top: 1px solid var(--gold);
+  border-bottom: 1px solid var(--gold);
+  background: rgb(255 255 255 / 84%);
+}
+
+.program-heading { text-align: center; }
+.program-heading .eyebrow { margin-bottom: 4px; }
+.program-heading h2 {
+  margin: 0;
+  color: var(--olive-dark);
+  font-family: var(--serif);
+  font-size: clamp(28px, 5vw, 38px);
+  font-weight: 600;
+  line-height: 1.08;
+}
+.program-intro {
+  max-width: 520px;
+  margin: 9px auto 23px;
+  color: var(--olive-dark);
+  font-family: var(--script);
+  font-size: 25px;
+  line-height: 1.15;
+}
+
+.journey-map {
+  position: relative;
+  isolation: isolate;
+}
+.journey-road {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.journey-road-mobile { display: none; }
+.road-line {
+  fill: none;
+  stroke: #f0ede3;
+  stroke-linecap: round;
+  stroke-width: 18;
+}
+.road-center {
+  fill: none;
+  stroke: #78866a;
+  stroke-dasharray: 6 10;
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+.journey-car { filter: drop-shadow(0 1px 1px rgb(255 255 255 / 75%)); }
+.journey-stops {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: repeat(6, 176px);
+  gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journey-stops.compact { grid-template-rows: repeat(4, 176px); }
+.journey-stop {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+  align-items: center;
+}
+.journey-stop:nth-child(odd) .stop-panel { grid-column: 1; flex-direction: row-reverse; text-align: right; }
+.journey-stop:nth-child(even) .stop-panel { grid-column: 3; text-align: left; }
+.stop-panel {
+  display: flex;
+  max-width: 330px;
+  align-items: center;
+  justify-self: center;
+  gap: 17px;
+}
+.stop-index {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 29px;
+  height: 29px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: 1px solid #c8b876;
+  border-radius: 50%;
+  background: #fffdf8;
+  color: var(--gold-dark);
+  font-family: var(--serif);
+  font-size: 12px;
+  font-weight: 700;
+}
+.stop-illustration {
+  flex: 0 0 42%;
+  width: 42%;
+  max-width: 160px;
+  height: 112px;
+  object-fit: contain;
+}
+.stop-illustration-1, .stop-illustration-2 { height: 124px; }
+.stop-illustration-3, .stop-illustration-4 { height: 100px; }
+.stop-illustration-5, .stop-illustration-6 { height: 110px; }
+.stop-illustration-6 {
+  flex-basis: 130px;
+  width: 130px;
+  max-width: 130px;
+  height: 140px;
+}
+.stop-copy { min-width: 0; }
+.stop-copy .timeline-time {
+  display: block;
+  color: var(--gold-dark);
+  font-family: var(--serif);
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1;
+}
+.stop-copy h3 {
+  margin: 5px 0 0;
+  color: var(--olive-dark);
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+.stop-copy p {
+  margin: 5px 0 0;
+  color: #555f4a;
+  font-size: 13px;
+  line-height: 1.3;
+}
+.stop-copy .event-address { color: var(--muted); font-size: 12px; }
+.program-footnote {
+  margin: 21px 0 0;
+  color: var(--olive-dark);
+  font-family: var(--script);
+  font-size: 26px;
+  line-height: 1.18;
+  text-align: center;
+}
+
+.accommodation-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, .8fr);
+  align-items: center;
+  gap: 30px;
+  margin: 8px 0 24px;
+  padding: clamp(22px, 5vw, 36px);
+  border: 1px solid #e8e4d8;
+  border-left: 3px solid var(--gold);
+  background: #fbfaf6;
+}
+.accommodation-copy { max-width: 520px; }
+.accommodation-copy .eyebrow { margin-bottom: 5px; }
+.accommodation-copy h2 {
+  margin: 0;
+  color: var(--olive-dark);
+  font-family: var(--serif);
+  font-size: clamp(27px, 4vw, 35px);
+  font-weight: 600;
+  line-height: 1.08;
+}
+.accommodation-copy > p:not(.eyebrow) {
+  margin: 11px 0 0;
+  color: #555f4a;
+  font-size: 14px;
+}
+.accommodation-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 22px;
+}
+.accommodation-link {
+  display: inline-block;
+  margin-top: 15px;
+  color: var(--olive-dark);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration-color: var(--gold);
+  text-underline-offset: 4px;
+}
+.accommodation-link:hover { color: var(--gold-dark); }
+.accommodation-note {
+  margin: 0;
+  padding: 16px 18px;
+  border: 1px solid #e8e4d8;
+  background: white;
+  color: var(--muted);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.35;
+}
+.accommodation-note strong { color: var(--olive-dark); font-weight: 600; }
+.accommodation-map {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding-top: 20px;
+  border-top: 1px solid #e8e4d8;
+}
+.accommodation-map-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 10px;
+}
+.accommodation-map-heading h3 {
+  margin: 0;
+  color: var(--olive-dark);
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 500;
+}
+.accommodation-map-heading .accommodation-link { margin-top: 0; }
+.accommodation-map-frame {
+  display: block;
+  width: 100%;
+  height: clamp(240px, 38vw, 360px);
+  border: 0;
+  border-radius: 4px;
+}
+
+.content-card {
+  border: 1px solid #e8e4d8;
+  border-radius: 2px;
+  background: var(--card);
+  box-shadow: 0 8px 26px rgb(46 44 34 / 4%);
+}
+
+.page-shell > .content-card { padding: clamp(24px, 6vw, 48px); }
+.section-heading { text-align: center; margin-bottom: 30px; }
+.section-heading h2, .deadline-card h2, .response-card h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--olive-dark);
+}
+.section-heading > p:last-child { margin: 8px 0 0; color: var(--muted); }
+
+.search-area { position: relative; max-width: 480px; margin: auto; }
+.search-area > label, .login-form label, .lodging-count {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.search-area input, .login-form input, .lodging-count input, .deadline-form input, select {
+  min-height: 48px;
+  width: 100%;
+  padding: 11px 13px;
+  border: 1px solid #d8d6cc;
+  border-radius: 5px;
+  color: var(--ink);
+  background: #fff;
+  outline: none;
+}
+input:focus, select:focus { border-color: var(--olive); box-shadow: 0 0 0 3px rgb(101 115 93 / 12%); }
+.helper-text, .status-text { color: var(--muted); font-size: 12px; }
+.helper-text { margin: 8px 0; }
+.status-text { margin: 10px 0; }
+
+.suggestions {
+  position: absolute;
+  z-index: 3;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 270px;
+  overflow: auto;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: white;
+  box-shadow: 0 12px 24px rgb(34 33 27 / 12%);
+}
+.suggestions button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 0;
+  border-radius: 4px;
+  padding: 11px 10px;
+  text-align: left;
+  background: transparent;
+  color: var(--ink);
+}
+.suggestions button:hover, .suggestions button:focus-visible { background: var(--soft-green); }
+.suggestions small { color: var(--muted); font-size: 11px; }
+
+.rsvp-form { max-width: 560px; margin: auto; }
+.household-header, .household-card-heading, .table-heading, .admin-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.household-header { padding-bottom: 20px; border-bottom: 1px solid var(--line); }
+.deadline-note { margin: 14px 0 0; color: var(--muted); font-size: 12px; }
+.household-header .eyebrow { margin-bottom: 2px; }
+.household-header h3, .lodging-section h3, .household-card h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 22px;
+}
+.text-button, .back-link {
+  border: 0;
+  padding: 5px 0;
+  background: transparent;
+  color: var(--olive-dark);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.text-button:hover, .back-link:hover { text-decoration: underline; }
+
+.guest-list { min-width: 0; margin: 20px 0 0; padding: 0; border: 0; }
+.guest-list legend { margin-bottom: 8px; font-family: var(--serif); font-size: 20px; }
+.guest-row {
+  display: flex;
+  min-height: 66px;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.choice-group { display: flex; gap: 6px; }
+.choice {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  color: #55574f;
+  cursor: pointer;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.choice input { accent-color: var(--olive); margin: 0; }
+.choice.selected { border-color: #9da795; background: var(--soft-green); color: var(--olive-dark); }
+.attendance-total { margin: 15px 0; color: var(--olive-dark); font-size: 13px; font-weight: 600; }
+
+.lodging-section {
+  margin: 24px 0;
+  padding: 20px;
+  border-radius: 6px;
+  background: #f5f5ef;
+}
+.lodging-section h3 { font-size: 19px; }
+.lodging-section > div:first-child > p:last-child { margin: 7px 0 0; color: var(--muted); font-size: 12px; }
+.lodging-choices { margin-top: 15px; }
+.lodging-nights { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; border: 0; }
+.lodging-nights legend { margin-bottom: 8px; font-size: 13px; font-weight: 600; }
+.lodging-nights .choice { justify-content: flex-start; white-space: normal; }
+.lodging-count { max-width: 180px; margin: 16px 0 0; }
+.lodging-count input { display: block; margin-top: 6px; }
+
+.submit-button, .secondary-button {
+  min-height: 48px;
+  border: 1px solid var(--olive-dark);
+  border-radius: 2px;
+  padding: 11px 18px;
+  background: var(--olive-dark);
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+}
+.submit-button { width: 100%; margin-top: 8px; }
+.submit-button:hover, .secondary-button:hover { background: #394534; }
+.submit-button:disabled, .secondary-button:disabled { opacity: .65; cursor: wait; }
+.error-message, .success-message { margin: 16px 0 0; padding: 12px; border-radius: 5px; font-size: 13px; }
+.error-message { color: var(--error); background: #fbefed; }
+.success-message { color: #3f6245; background: #eef6ee; }
+
+.site-footer { display: flex; justify-content: space-between; gap: 10px; align-items: center; padding: 20px 3px 0; color: var(--muted); font-size: 11px; }
+.site-footer p { margin: 0; }
+.site-footer a { color: var(--olive-dark); text-decoration: none; }
+
+.admin-shell { width: min(100% - 32px, 1060px); margin: 0 auto; padding: 28px 0 48px; }
+.admin-topbar { margin-bottom: 36px; }
+.dashboard-heading { margin-bottom: 24px; }
+.dashboard-heading h1, .admin-login h1 { margin: 0; font-family: var(--serif); font-size: 38px; font-weight: 400; }
+.dashboard-heading > p:last-child, .admin-login > p { color: var(--muted); }
+.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+.stat-card { display: flex; min-height: 100px; flex-direction: column; justify-content: space-between; padding: 18px; border: 1px solid var(--line); border-radius: 7px; background: var(--card); }
+.stat-card span { color: var(--muted); font-size: 12px; }
+.stat-card strong { font-family: var(--serif); font-size: 27px; font-weight: 500; }
+.deadline-card, .response-card { padding: 24px; margin-bottom: 18px; }
+.deadline-card { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.deadline-card h2, .response-card h2 { font-size: 23px; }
+.deadline-form { display: flex; gap: 8px; }
+.deadline-form input { width: 220px; }
+.secondary-button { min-height: 46px; }
+.lodging-summary-card { margin-bottom: 18px; padding: 22px; }
+.lodging-summary-heading { margin-bottom: 16px; }
+.lodging-summary-heading .eyebrow { margin: 0 0 4px; }
+.lodging-summary-heading h2 { margin: 0; color: var(--olive-dark); font-family: var(--serif); font-size: 24px; font-weight: 600; }
+.lodging-summary-heading > p:last-child { margin: 6px 0 0; color: var(--muted); font-size: 12px; }
+.lodging-summary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.lodging-night-card { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 6px; background: #fbfaf6; }
+.lodging-night-card h3 { margin: 0; color: var(--olive-dark); font-family: var(--serif); font-size: 19px; font-weight: 500; }
+.lodging-night-totals { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
+.lodging-night-totals strong { color: var(--olive-dark); }
+.lodging-night-households { margin: 12px 0 0; padding: 0; list-style: none; }
+.lodging-night-households li { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid #e8e4d8; font-size: 12px; }
+.lodging-night-households li strong { flex-shrink: 0; color: var(--olive-dark); font-size: 11px; }
+.response-card { overflow: hidden; }
+.table-heading { margin-bottom: 18px; }
+.table-heading select { width: auto; min-width: 190px; }
+.table-actions { display: flex; align-items: center; gap: 8px; }
+.household-table { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.household-card { padding: 17px; border: 1px solid var(--line); border-radius: 6px; }
+.household-card h3 { font-size: 18px; }
+.household-card-heading { align-items: flex-start; }
+.pill { display: inline-block; margin-top: 5px; padding: 3px 7px; border-radius: 3px; background: var(--soft-green); color: var(--olive-dark); font-size: 10px; }
+.response-status { color: #936c31; font-size: 11px; white-space: nowrap; }
+.response-status.complete { color: #47704c; }
+.admin-guest-list { margin: 13px 0 0; padding: 0; list-style: none; }
+.admin-guest-list li { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; border-top: 1px solid #efede6; font-size: 12px; }
+.admin-guest-list li span:last-child { color: var(--muted); }
+.admin-lodging { margin: 12px 0 0; color: var(--olive-dark); font-size: 12px; }
+.empty-state { color: var(--muted); font-size: 13px; }
+.admin-login { max-width: 460px; margin: 10vh auto; padding: 32px; }
+.admin-login .eyebrow { margin-bottom: 4px; }
+.login-form { display: grid; gap: 15px; margin-top: 25px; }
+.login-form input { display: block; margin-top: 6px; }
+
+@media (max-width: 700px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .deadline-card { display: block; }
+  .deadline-form { margin-top: 15px; }
+  .deadline-form input { flex: 1; min-width: 0; }
+  .household-table { grid-template-columns: 1fr; }
+  .accommodation-card { grid-template-columns: 1fr; gap: 18px; }
+  .accommodation-map { grid-column: auto; }
+  .lodging-summary-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .journey-road-desktop { display: none; }
+  .journey-road-mobile {
+    display: block;
+    left: -16px;
+    width: 74px;
+  }
+  .journey-stops { grid-template-rows: repeat(6, 156px); }
+  .journey-stops.compact { grid-template-rows: repeat(4, 156px); }
+  .journey-stop {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+  .journey-stop:nth-child(n) .stop-panel {
+    grid-column: 2;
+    flex-direction: row;
+    justify-self: stretch;
+    gap: 12px;
+    text-align: left;
+  }
+  .stop-index {
+    left: 21px;
+    width: 25px;
+    height: 25px;
+    font-size: 11px;
+  }
+  .stop-illustration,
+  .stop-illustration-1,
+  .stop-illustration-2,
+  .stop-illustration-3,
+  .stop-illustration-4,
+  .stop-illustration-5,
+  .stop-illustration-6 {
+    flex-basis: 96px;
+    width: 96px;
+    height: 104px;
+  }
+  .stop-illustration-6 {
+    flex-basis: 96px;
+    width: 96px;
+    height: 110px;
+  }
+  .stop-copy .timeline-time { font-size: 23px; }
+  .stop-copy h3 { font-size: 20px; }
+  .stop-copy p { font-size: 12px; }
+  .stop-copy .event-address { font-size: 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .journey-car { display: none; }
+  .envelope-flap, .envelope-letter, .envelope-open-button { transition: none; }
+  .is-opening.wedding-envelope-screen { animation: none; }
+}
+
+@media (max-width: 480px) {
+  .page-shell { width: min(100% - 20px, 760px); padding-top: 10px; }
+  .hero { min-height: 0; padding: 20px 12px 25px; }
+  .wedding-logo { width: min(190px, 55vw); }
+  .hero h1 { font-size: clamp(34px, 10vw, 47px); }
+  .envelope-scene { height: 210px; margin-top: 24px; }
+  .program-card { padding: 23px 10px 21px; }
+  .program-intro, .program-footnote { font-size: 23px; }
+  .section-heading h2 { font-size: 25px; }
+  .guest-row { align-items: flex-start; flex-direction: column; padding: 12px 0; }
+  .choice-group { width: 100%; }
+  .choice { flex: 1; justify-content: center; }
+  .site-footer { align-items: flex-start; flex-direction: column; }
+  .admin-shell { width: min(100% - 20px, 1060px); }
+  .stats-grid { gap: 8px; }
+  .stat-card { min-height: 86px; padding: 13px; }
+  .deadline-card, .response-card, .lodging-summary-card { padding: 18px; }
+  .table-heading { align-items: flex-start; flex-direction: column; }
+  .table-heading select { width: 100%; }
+}
+
+@media (max-height: 540px) {
+  .wedding-envelope-screen { padding: 12px; }
+  .wedding-envelope-content h1 { font-size: 48px; }
+  .envelope-date { margin-top: 4px; font-size: 16px; }
+  .envelope-scene { height: 150px; margin-top: 12px; }
+  .envelope-back, .envelope-flap, .envelope-front { top: 20px; }
+  .envelope-instruction { margin: 12px 0 10px; font-size: 16px; }
+}
