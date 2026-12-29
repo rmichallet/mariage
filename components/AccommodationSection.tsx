@@ -1,3 +1,5 @@
+import AccommodationGallery from "./AccommodationGallery";
+
 const venueListingUrl =
   "https://www.tripadvisor.co.uk/Hotel_Review-g10497366-d23784028-Reviews-Le_Domaine_De_La_Plume-La_Gimond_Loire_Auvergne_Rhone_Alpes.html";
 const venueMapUrl =
@@ -34,6 +36,7 @@ export default function AccommodationSection() {
         les hébergements après réception des réponses et vous confirmerons
         l’attribution individuellement.
       </p>
+      <AccommodationGallery />
       <div className="accommodation-map">
         <div className="accommodation-map-heading">
           <h3>Où se trouve le domaine ?</h3>
