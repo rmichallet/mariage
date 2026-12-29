@@ -7,6 +7,7 @@ export function downloadRsvpCsv(households: AdminHousehold[]) {
       "formule",
       "nom_invite",
       "presence",
+      "allergies",
       "reponse_hebergement",
       "nombre_personnes_hebergement",
       "nuits_hebergement",
@@ -17,6 +18,7 @@ export function downloadRsvpCsv(households: AdminHousehold[]) {
         household.formula,
         guest.name,
         guest.attending === null ? "" : guest.attending ? "oui" : "non",
+        guest.allergies ?? "",
         household.lodging_requested === null
           ? ""
           : household.lodging_requested

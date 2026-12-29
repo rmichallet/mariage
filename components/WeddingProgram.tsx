@@ -143,7 +143,7 @@ export default function WeddingProgram({ formula }: { formula: Formula }) {
   const compact = formula === "ceremonies";
 
   return (
-    <section className="program-card" aria-labelledby="program-heading">
+    <section className="program-card" id="programme" aria-labelledby="program-heading">
       <header className="program-heading">
         <p className="eyebrow">SAMEDI 21 AOÛT 2027</p>
         <h2 id="program-heading">Escales, alliances et turbulences</h2>

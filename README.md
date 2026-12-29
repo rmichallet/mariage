@@ -20,6 +20,7 @@ La formule est déterminée et vérifiée côté Supabase à partir du jeton, pa
 - `app/` : routes Next.js et métadonnées globales.
 - `components/` : composants d’interface et templates visuels, sans accès direct à Supabase.
 - `features/guest-rsvp/` : types et logique du parcours RSVP invité.
+- Bulma fournit les composants de navigation et de formulaire ; les styles du mariage les adaptent à la charte graphique.
 - `features/admin/` : types, logique du tableau de bord et export CSV.
 - `lib/` : clients et utilitaires partagés.
 - `supabase/` : schéma SQL et fonctions backend.
@@ -79,6 +80,8 @@ Pour modifier ultérieurement la recherche sans réexécuter le schéma complet,
 
 Pour une base existante, exécutez `supabase/lodging_nights.sql` dans le SQL Editor afin d’ajouter les nuits à l’hébergement et d’actualiser les fonctions RSVP. Les demandes antérieures restent enregistrées ; leurs nuits seront à préciser lors de la prochaine réponse du foyer.
 
+Exécutez ensuite `supabase/guest_allergies.sql` pour ajouter le champ facultatif d’allergies par invité et mettre à jour les fonctions de lecture, d’enregistrement RSVP et du tableau de bord. La migration conserve les réponses déjà enregistrées.
+
 ## Import des fichiers CSV
 
 Les fichiers `Foyers.csv` et `Invites.csv` à la racine sont importés avec :
@@ -106,4 +109,4 @@ Le thème, les photos, les informations de date, de lieux et de programme resten
 
 ## Confidentialité
 
-La recherche publique demande au moins trois caractères et trouve les correspondances n’importe où dans le nom complet ; elle reste limitée au jeton de formule. Les tables ne sont pas directement accessibles depuis le navigateur ; des fonctions PostgreSQL valident les jetons et les réponses. Les jetons sont partagés par tous les foyers d’une formule : une personne disposant du QR correspondant et connaissant le nom d’un invité peut potentiellement accéder à son foyer. Pour une protection par famille, il faudrait des codes individuels.
+La recherche publique demande au moins trois caractères et trouve les correspondances n’importe où dans le nom complet ; elle reste limitée au jeton de formule. Les tables ne sont pas directement accessibles depuis le navigateur ; des fonctions PostgreSQL valident les jetons et les réponses. Les allergies et régimes alimentaires sont des informations sensibles : ne saisissez que les informations nécessaires, elles ne sont demandées que pour les personnes présentes et sont visibles des organisateurs dans le tableau de bord et le CSV. Les jetons sont partagés par tous les foyers d’une formule : une personne disposant du QR correspondant et connaissant le nom d’un invité peut potentiellement accéder à son foyer. Pour une protection par famille, il faudrait des codes individuels.

@@ -7,7 +7,7 @@ const venueMapEmbedUrl =
 
 export default function AccommodationSection() {
   return (
-    <section className="accommodation-card" aria-labelledby="accommodation-heading">
+    <section className="accommodation-card" id="hebergement" aria-labelledby="accommodation-heading">
       <div className="accommodation-copy">
         <p className="eyebrow">POUR PROLONGER LA FÊTE</p>
         <h2 id="accommodation-heading">Un hébergement au Domaine de la Plume</h2>

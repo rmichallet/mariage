@@ -35,9 +35,12 @@ create table if not exists public.guests (
   household_id uuid not null references public.households(id) on delete cascade,
   full_name text not null,
   attending boolean,
+  allergies text,
   updated_at timestamptz not null default now(),
   constraint guests_household_name_unique unique (household_id, full_name)
 );
+
+alter table public.guests add column if not exists allergies text;
 
 create table if not exists public.admin_users (
   user_id uuid primary key references auth.users(id) on delete cascade
@@ -157,7 +160,8 @@ begin
       select jsonb_agg(jsonb_build_object(
         'id', g.id,
         'name', g.full_name,
-        'attending', g.attending
+        'attending', g.attending,
+        'allergies', g.allergies
       ) order by g.full_name)
       from public.guests g
       where g.household_id = h.id
@@ -237,10 +241,16 @@ begin
     or distinct_response_count <> roster_count
     or exists (
     select 1
-    from jsonb_to_recordset(p_guest_responses) as response(guest_id uuid, attending boolean)
+    from jsonb_to_recordset(p_guest_responses) as response(
+      guest_id uuid,
+      attending boolean,
+      allergies text
+    )
     left join public.guests g
       on g.id = response.guest_id and g.household_id = household_row.id
-    where g.id is null or response.attending is null
+    where g.id is null
+      or response.attending is null
+      or length(coalesce(response.allergies, '')) > 500
   ) then
     raise exception 'La liste des réponses ne correspond pas au foyer.';
   end if;
@@ -279,8 +289,17 @@ begin
   end if;
 
   update public.guests g
-  set attending = response.attending, updated_at = now()
-  from jsonb_to_recordset(p_guest_responses) as response(guest_id uuid, attending boolean)
+  set attending = response.attending,
+      allergies = case
+        when response.attending then nullif(btrim(response.allergies), '')
+        else null
+      end,
+      updated_at = now()
+  from jsonb_to_recordset(p_guest_responses) as response(
+    guest_id uuid,
+    attending boolean,
+    allergies text
+  )
   where g.id = response.guest_id and g.household_id = household_row.id;
 
   update public.households
@@ -345,7 +364,8 @@ begin
           coalesce(jsonb_agg(jsonb_build_object(
             'id', g.id,
             'name', g.full_name,
-            'attending', g.attending
+            'attending', g.attending,
+            'allergies', g.allergies
           ) order by g.full_name), '[]'::jsonb) as guests
         from public.guests g
         where g.household_id = h.id

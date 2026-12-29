@@ -163,7 +163,10 @@ export default function AdminDashboardTemplate({
               <ul className="admin-guest-list">
                 {household.guests.map((guest) => (
                   <li key={guest.id}>
-                    <span>{guest.name}</span>
+                    <div className="admin-guest-details">
+                      <span>{guest.name}</span>
+                      {guest.allergies && <small>Allergies / régime : {guest.allergies}</small>}
+                    </div>
                     <span>
                       {guest.attending === null
                         ? "Sans réponse"

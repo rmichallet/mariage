@@ -10,6 +10,7 @@ export function useGuestRsvp(token: string | null) {
   const [suggestions, setSuggestions] = useState<GuestSuggestion[]>([]);
   const [household, setHousehold] = useState<Household | null>(null);
   const [attending, setAttending] = useState<Record<string, boolean>>({});
+  const [allergies, setAllergies] = useState<Record<string, string>>({});
   const [lodgingRequested, setLodgingRequested] = useState<boolean | null>(null);
   const [lodgingPeople, setLodgingPeople] = useState(0);
   const [lodgingNights, setLodgingNights] = useState<LodgingNight[]>([]);
@@ -122,12 +123,15 @@ export function useGuestRsvp(token: string | null) {
       if (result.formula !== formula) throw new Error("Cette invitation ne correspond pas à ce QR code.");
 
       const answers: Record<string, boolean> = {};
+      const allergyAnswers: Record<string, string> = {};
       result.guests.forEach((guest) => {
         if (guest.attending !== null) answers[guest.id] = guest.attending;
+        if (guest.allergies) allergyAnswers[guest.id] = guest.allergies;
       });
 
       setHousehold(result);
       setAttending(answers);
+      setAllergies(allergyAnswers);
       setLodgingRequested(result.lodging_requested);
       setLodgingPeople(result.lodging_people ?? 0);
       setLodgingNights(result.lodging_nights ?? []);
@@ -174,6 +178,10 @@ export function useGuestRsvp(token: string | null) {
       const guests = household.guests.map((guest) => ({
         guest_id: guest.id,
         attending: attending[guest.id],
+        allergies:
+          attending[guest.id] === true
+            ? allergies[guest.id]?.trim() || null
+            : null,
       }));
       const { error: requestError } = await getSupabaseClient().rpc(
         "save_household_rsvp",
@@ -213,6 +221,7 @@ export function useGuestRsvp(token: string | null) {
   function resetHousehold() {
     setHousehold(null);
     setAttending({});
+    setAllergies({});
     setLodgingRequested(null);
     setLodgingPeople(0);
     setLodgingNights([]);
@@ -222,6 +231,7 @@ export function useGuestRsvp(token: string | null) {
 
   return {
     attending,
+    allergies,
     error,
     formula,
     household,
@@ -234,6 +244,7 @@ export function useGuestRsvp(token: string | null) {
     query,
     saving,
     setAttending,
+    setAllergies,
     setLodgingPeople,
     setLodgingNights,
     setLodgingRequested,

@@ -4,6 +4,7 @@ export type AdminGuest = {
   id: string;
   name: string;
   attending: boolean | null;
+  allergies: string | null;
 };
 
 export type AdminHousehold = {

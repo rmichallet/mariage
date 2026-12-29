@@ -17,6 +17,7 @@ type Props = {
   suggestions: GuestSuggestion[];
   household: Household | null;
   attending: Record<string, boolean>;
+  allergies: Record<string, string>;
   lodgingRequested: boolean | null;
   lodgingPeople: number;
   lodgingNights: LodgingNight[];
@@ -28,6 +29,7 @@ type Props = {
   validatingToken: boolean;
   setQuery: (value: string) => void;
   setAttending: React.Dispatch<React.SetStateAction<Record<string, boolean>>>;
+  setAllergies: React.Dispatch<React.SetStateAction<Record<string, string>>>;
   setLodgingRequested: (value: boolean | null) => void;
   setLodgingPeople: (value: number) => void;
   setLodgingNights: React.Dispatch<React.SetStateAction<LodgingNight[]>>;
@@ -42,6 +44,7 @@ export default function GuestRsvpTemplate({
   suggestions,
   household,
   attending,
+  allergies,
   lodgingRequested,
   lodgingPeople,
   lodgingNights,
@@ -53,6 +56,7 @@ export default function GuestRsvpTemplate({
   validatingToken,
   setQuery,
   setAttending,
+  setAllergies,
   setLodgingRequested,
   setLodgingPeople,
   setLodgingNights,
@@ -85,6 +89,16 @@ export default function GuestRsvpTemplate({
         <p className="hero-note">Nous avons hâte de célébrer cette journée avec vous.</p>
       </header>
 
+      {formula && (
+        <nav className="tabs is-toggle is-toggle-rounded is-centered wedding-tabs" aria-label="Accès rapide aux rubriques">
+          <ul>
+            <li><a href="#programme">Programme</a></li>
+            {formula === "total" && <li><a href="#accommodation-heading">Hébergement</a></li>}
+            <li><a href="#rsvp-heading">Répondre au RSVP</a></li>
+          </ul>
+        </nav>
+      )}
+
       {formula && <WeddingProgram formula={formula} />}
       {formula === "total" && <AccommodationSection />}
 
@@ -101,15 +115,20 @@ export default function GuestRsvpTemplate({
           </p>
         ) : !household ? (
           <div className="search-area">
-            <label htmlFor="guest-search">Rechercher le nom d’un invité</label>
-            <input
-              id="guest-search"
-              type="search"
-              autoComplete="off"
-              placeholder="Ex. Camille Martin"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
+            <div className="field">
+              <label className="label" htmlFor="guest-search">Rechercher le nom d’un invité</label>
+              <div className="control">
+                <input
+                  className="input is-medium"
+                  id="guest-search"
+                  type="search"
+                  autoComplete="off"
+                  placeholder="Ex. Camille Martin"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                />
+              </div>
+            </div>
             <p className="helper-text">
               Saisissez au moins trois caractères. La recherche fonctionne aussi au milieu du nom.
             </p>
@@ -163,38 +182,72 @@ export default function GuestRsvpTemplate({
             <fieldset className="guest-list">
               <legend>Qui sera présent ?</legend>
               {household.guests.map((guest) => (
-                <div className="guest-row" key={guest.id}>
-                  <span>{guest.name}</span>
-                  <div className="choice-group" role="group" aria-label={`Présence de ${guest.name}`}>
-                    <label className={attending[guest.id] === true ? "choice selected" : "choice"}>
-                      <input
-                        type="radio"
-                        name={`attendance-${guest.id}`}
-                        checked={attending[guest.id] === true}
-                        onChange={() =>
-                          setAttending((answers) => ({
-                            ...answers,
-                            [guest.id]: true,
-                          }))
-                        }
-                      />
-                      Présent
-                    </label>
-                    <label className={attending[guest.id] === false ? "choice selected" : "choice"}>
-                      <input
-                        type="radio"
-                        name={`attendance-${guest.id}`}
-                        checked={attending[guest.id] === false}
-                        onChange={() =>
-                          setAttending((answers) => ({
-                            ...answers,
-                            [guest.id]: false,
-                          }))
-                        }
-                      />
-                      Absent
-                    </label>
+                <div className="box guest-card" key={guest.id}>
+                  <div className="guest-row">
+                    <span className="guest-name">{guest.name}</span>
+                    <div className="choice-group" role="group" aria-label={`Présence de ${guest.name}`}>
+                      <label className={attending[guest.id] === true ? "choice selected" : "choice"}>
+                        <input
+                          className="radio"
+                          type="radio"
+                          name={`attendance-${guest.id}`}
+                          checked={attending[guest.id] === true}
+                          onChange={() =>
+                            setAttending((answers) => ({
+                              ...answers,
+                              [guest.id]: true,
+                            }))
+                          }
+                        />
+                        Présent
+                      </label>
+                      <label className={attending[guest.id] === false ? "choice selected" : "choice"}>
+                        <input
+                          className="radio"
+                          type="radio"
+                          name={`attendance-${guest.id}`}
+                          checked={attending[guest.id] === false}
+                          onChange={() =>
+                              {
+                                setAttending((answers) => ({
+                                  ...answers,
+                                  [guest.id]: false,
+                                }));
+                                setAllergies((answers) => {
+                                  const updated = { ...answers };
+                                  delete updated[guest.id];
+                                  return updated;
+                                });
+                              }
+                          }
+                        />
+                        Absent
+                      </label>
+                    </div>
                   </div>
+                  {attending[guest.id] === true && (
+                    <div className="field allergy-field">
+                      <label className="label" htmlFor={`allergies-${guest.id}`}>
+                        Allergies ou régime alimentaire <span className="optional-label">facultatif</span>
+                      </label>
+                      <div className="control">
+                        <textarea
+                          className="textarea"
+                          id={`allergies-${guest.id}`}
+                          maxLength={500}
+                          rows={2}
+                          placeholder="Laissez vide si aucun"
+                          value={allergies[guest.id] ?? ""}
+                          onChange={(event) =>
+                            setAllergies((answers) => ({
+                              ...answers,
+                              [guest.id]: event.target.value,
+                            }))
+                          }
+                        />
+                      </div>
+                    </div>
+                  )}
                 </div>
               ))}
             </fieldset>
@@ -243,6 +296,7 @@ export default function GuestRsvpTemplate({
                       <legend>Quelles nuits souhaitez-vous réserver ?</legend>
                       <label className={lodgingNights.includes("friday_saturday") ? "choice selected" : "choice"}>
                         <input
+                          className="checkbox"
                           type="checkbox"
                           name="lodging-night"
                           checked={lodgingNights.includes("friday_saturday")}
@@ -258,6 +312,7 @@ export default function GuestRsvpTemplate({
                       </label>
                       <label className={lodgingNights.includes("saturday_sunday") ? "choice selected" : "choice"}>
                         <input
+                          className="checkbox"
                           type="checkbox"
                           name="lodging-night"
                           checked={lodgingNights.includes("saturday_sunday")}
@@ -291,7 +346,7 @@ export default function GuestRsvpTemplate({
             )}
 
             {message && <p className="success-message" role="status">{message}</p>}
-            <button className="submit-button" type="submit" disabled={saving}>
+            <button className="button is-primary submit-button" type="submit" disabled={saving}>
               {saving ? "Enregistrement…" : "Confirmer ma réponse"}
             </button>
           </form>

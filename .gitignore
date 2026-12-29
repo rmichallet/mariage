@@ -6,3 +6,4 @@ out/
 invitation-links.txt
 *.tsbuildinfo
 npm-debug.log*
+.vercel

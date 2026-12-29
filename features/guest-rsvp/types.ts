@@ -11,6 +11,7 @@ export type Guest = {
   id: string;
   name: string;
   attending: boolean | null;
+  allergies: string | null;
 };
 
 export type Household = {
